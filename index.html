@@ -187,6 +187,8 @@ function seeded(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s
 /* 거꾸로 가지 않는 시계 (밀리초) */
 const T_ORG=performance.timeOrigin||(Date.now()-performance.now());
 const clock=()=>window.DB_CLK?DB_CLK():T_ORG+performance.now();
+/* 첫 장면이 그려지면 준비 안내를 걷어요 */
+function bootOff(){const b=$('#boot');if(!b||b.dataset.x)return;b.dataset.x=1;b.classList.add('off');setTimeout(()=>b.remove(),600)}
 /* =====================================================================
    피구 규칙
    모든 친구가 피구장 안에 들어가고, 바깥에 빙 둘러선 체육 선생님들이 공을 던져요.
@@ -1159,9 +1161,9 @@ async function host(){
  H.PT=Array.from({length:10},(_,i)=>{const k=buildKid(i*2+1,i%2?'f':'m',PE[i%2]);k.root.scale.setScalar(KT);foot(k);k.ring.visible=false;k.root.visible=false;W.sc.add(k.root);return{pe:1,k,x:0,z:0,ry:0,i}});
  W.ground(makeField(1));if(DEMO&&!ids().length)addBot(11);else roster();
  {const ul=$('#klist');for(const k of[0,4,1,3,2,5]){const li=document.createElement('li'),im=new Image(),s=document.createElement('small');im.alt='';im.src=ballPic(k)||'data:,';s.textContent=`시속 ${kmh(KIND[k].v[0])}~${kmh(KIND[k].v[1])}km`;li.append(im,KIND[k].n,s);ul.append(li)}$('#hImg').src=ballPic(1)||'data:,'}
- $('#boot').classList.add('off');setTimeout(()=>$('#boot').remove(),600);
+ if(window.DB_NOLOOP)bootOff();
  const step=(dt,now)=>{const t=(H.tt=(H.tt||0)+dt);if(G2)stepMatch(dt,now,t);else{lobbyCam(dt,t);lobbyStep(dt,t)}W.update(dt,t)};
- function loop(now){requestAnimationFrame(loop);if(document.hidden){W.idle();return}if(H.stop){step(Math.min(.05,(now-(H.ln||now))/1000),now);H.ln=now;W.idle();return}H.ln=now;const dt=W.tick(now);step(dt,now);W.draw();if(G2)updTags()}
+ function loop(now){requestAnimationFrame(loop);if(document.hidden){W.idle();return}if(H.stop){step(Math.min(.05,(now-(H.ln||now))/1000),now);H.ln=now;W.idle();bootOff();return}H.ln=now;const dt=W.tick(now);step(dt,now);W.draw();if(G2)updTags();bootOff()}
  H.frame=step;if(!window.DB_NOLOOP)requestAnimationFrame(loop);
  function post(){if(!DEMO)return;const ph=G2?G2.ph:'lobby';window.parent.postMessage({dball:3,ready:!H.said&&(H.said=1),ph,mine:!!(G2&&G2.ac.some(id=>!id.startsWith('bot_'))),label:ph==='lobby'?'피구 시작':ph==='final'?'한 번 더 하기':''},'*')}H.post=post;
  if(DEMO)addEventListener('message',e=>{const d=e.data;if(e.source!==window.parent||!d||d.dball!==2)return;if('run_'in d)H.stop=!d.run_;if(d.cmd==='next'){if(!G2)$('#startBtn').click();else if(G2.ph==='final')startMatch()}});
@@ -1369,7 +1371,7 @@ function makeCourt(cv){
   if(cf.visible){for(let i=0;i<CN;i++){const c=co[i];if(c.y>-1){c.y-=dt*1.5;if(c.y<0&&F.mode==='win')c.y=rnd(4.5,6.5)}D.position.set(c.x+Math.sin(t*2+c.p)*.3,c.y,c.z);D.rotation.set(t*3+c.p,t*2+c.p,c.p);D.updateMatrix();cf.setMatrixAt(i,D.matrix)}cf.instanceMatrix.needsUpdate=true}
   for(const a of[ds,st])for(const q of a){if(!q.s.visible)continue;q.t+=dt*(a===ds?1.9:1.7);if(q.t>=1){q.s.visible=false;continue}q.s.position.x+=q.vx*dt;q.s.position.y+=q.vy*dt;q.s.position.z+=q.vz*dt;if(a===st)q.vy-=dt*3;q.s.scale.setScalar(a===ds?(.25+q.t*.8)*q.k:(.62*(1-q.t)+.05)*q.k);q.s.material.opacity=1-q.t}};
  F.gt=()=>0;
- let last=0,ema=16,slow=0,warm=0;F.loop=now=>{requestAnimationFrame(F.loop);if(F.stop||document.hidden){last=0;return}const raw=last?Math.min(500,now-last):16;last=now;const dt=Math.min(.05,raw/1000);F.tt=(F.tt||0)+dt;if(F.pre)F.pre(dt);F.step(dt,F.tt,F.gt());r.render(sc,cam);if(++warm>60&&F.q>0&&!window.DB_LOCKQ){ema=ema*.93+raw*.07;slow=ema>30?slow+raw:Math.max(0,slow-raw*2);if(slow>1500){F.q--;slow=0;warm=0;F.size();for(const o of F.oth)if(o!==F.me&&o.k)for(const l of o.k.lines)l.visible=false}}};
+ let last=0,ema=16,slow=0,warm=0;F.loop=now=>{requestAnimationFrame(F.loop);if(F.stop||document.hidden){last=0;if(F.stop)bootOff();return}const raw=last?Math.min(500,now-last):16;last=now;const dt=Math.min(.05,raw/1000);F.tt=(F.tt||0)+dt;if(F.pre)F.pre(dt);F.step(dt,F.tt,F.gt());r.render(sc,cam);bootOff();if(++warm>60&&F.q>0&&!window.DB_LOCKQ){ema=ema*.93+raw*.07;slow=ema>30?slow+raw:Math.max(0,slow-raw*2);if(slow>1500){F.q--;slow=0;warm=0;F.size();for(const o of F.oth)if(o!==F.me&&o.k)for(const l of o.k.lines)l.visible=false}}};
  window.__court=F;return F}
 
 /* =====================================================================
@@ -1470,7 +1472,7 @@ async function student(RC){
  setInterval(()=>{hello(0);if(vis()&&S.me&&Date.now()-S.last>6500)msg('선생님 화면을 찾는 중이에요')},2500);
  window.__stu=S;S.F=()=>F;await fontsReady();if(has3D())try{F=makeCourt($('#scv'));F.setTeam(...(S.team||[Math.random()*CH.length|0,'m',[[3,'f'],[8,'m']]]));F.pre=upd;F.gt=gt;S.key='';fit();if(!window.DB_NOLOOP)requestAnimationFrame(F.loop)}catch(e){console.warn(e)}
  if(!F){setInterval(()=>upd(.05),50);toast('이 태블릿에서는 3D 화면을 열 수 없어요. 크롬으로 열어 주세요')}if(S.me)hello(1);
- $('#boot').classList.add('off');setTimeout(()=>$('#boot').remove(),600);if(DEMO)window.parent.postMessage({dball:4},'*')}
+ if(!F||window.DB_NOLOOP)bootOff();if(DEMO)window.parent.postMessage({dball:4},'*')}
 
 {const RC=DEMO==='stu'?'DEMO':(qs.get('r')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);if(RC)student(RC);else host()}
 </script>

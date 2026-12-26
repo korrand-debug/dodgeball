@@ -1161,7 +1161,7 @@ async function host(){
  H.PT=Array.from({length:10},(_,i)=>{const k=buildKid(i*2+1,i%2?'f':'m',PE[i%2]);k.root.scale.setScalar(KT);foot(k);k.ring.visible=false;k.root.visible=false;W.sc.add(k.root);return{pe:1,k,x:0,z:0,ry:0,i}});
  W.ground(makeField(1));if(DEMO&&!ids().length)addBot(11);else roster();
  {const ul=$('#klist');for(const k of[0,4,1,3,2,5]){const li=document.createElement('li'),im=new Image(),s=document.createElement('small');im.alt='';im.src=ballPic(k)||'data:,';s.textContent=`시속 ${kmh(KIND[k].v[0])}~${kmh(KIND[k].v[1])}km`;li.append(im,KIND[k].n,s);ul.append(li)}$('#hImg').src=ballPic(1)||'data:,'}
- if(window.DB_NOLOOP)bootOff();
+ if(window.DB_NOLOOP)bootOff();else setTimeout(bootOff,6000);
  const step=(dt,now)=>{const t=(H.tt=(H.tt||0)+dt);if(G2)stepMatch(dt,now,t);else{lobbyCam(dt,t);lobbyStep(dt,t)}W.update(dt,t)};
  function loop(now){requestAnimationFrame(loop);if(document.hidden){W.idle();return}if(H.stop){step(Math.min(.05,(now-(H.ln||now))/1000),now);H.ln=now;W.idle();bootOff();return}H.ln=now;const dt=W.tick(now);step(dt,now);W.draw();if(G2)updTags();bootOff()}
  H.frame=step;if(!window.DB_NOLOOP)requestAnimationFrame(loop);
@@ -1472,7 +1472,7 @@ async function student(RC){
  setInterval(()=>{hello(0);if(vis()&&S.me&&Date.now()-S.last>6500)msg('선생님 화면을 찾는 중이에요')},2500);
  window.__stu=S;S.F=()=>F;await fontsReady();if(has3D())try{F=makeCourt($('#scv'));F.setTeam(...(S.team||[Math.random()*CH.length|0,'m',[[3,'f'],[8,'m']]]));F.pre=upd;F.gt=gt;S.key='';fit();if(!window.DB_NOLOOP)requestAnimationFrame(F.loop)}catch(e){console.warn(e)}
  if(!F){setInterval(()=>upd(.05),50);toast('이 태블릿에서는 3D 화면을 열 수 없어요. 크롬으로 열어 주세요')}if(S.me)hello(1);
- if(!F||window.DB_NOLOOP)bootOff();if(DEMO)window.parent.postMessage({dball:4},'*')}
+ if(!F||window.DB_NOLOOP)bootOff();else setTimeout(bootOff,6000);if(DEMO)window.parent.postMessage({dball:4},'*')}
 
 {const RC=DEMO==='stu'?'DEMO':(qs.get('r')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);if(RC)student(RC);else host()}
 </script>

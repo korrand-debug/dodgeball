@@ -206,7 +206,7 @@ const KIND=[
 /* 난이도: m 공 빠르기 배수, ld 던지기 전 길이 보이는 시간(밀리초), aim 친구를 겨냥하는 비율 */
 const LEVEL={easy:{n:'보통',m:1,ld:980,aim:.6},mid:{n:'어려움',m:1.18,ld:800,aim:.72},hard:{n:'아주 어려움',m:1.4,ld:640,aim:.84}};
 const GROW={slow:{n:'천천히',s:10},mid:{n:'보통',s:7},fast:{n:'빨리',s:5}};
-const VMAX=5.6,INV=1700,STUN=460,BODY=.2,LAG=280;      // 달리는 빠르기 · 맞은 뒤 안전 시간 · 비틀거리는 시간 · 몸 크기 · 소식이 전해지는 여유
+const VMAX=5.6,INV=1700,STUN=460,BODY=.2,LAG=370;      // 달리는 빠르기 · 맞은 뒤 안전 시간 · 비틀거리는 시간 · 몸 크기 · 소식이 전해지는 여유
 const FAR=-2.4,NMAX=26,LAST=120;                        // 피구장 뒤쪽 줄 · 공 최대 개수 · 마지막 승부가 시작되는 때(초)
 /* 사람 수에 맞춘 피구장: [가로 절반, 세로 절반, 선생님 수, 처음 공 수] */
 const FIELDS=[[4.8,3.2,6,2],[6,3.9,7,3],[7.3,4.6,8,3],[8.8,5.3,10,4]],fieldOf=n=>n<=8?0:n<=16?1:n<=26?2:3;
@@ -1242,10 +1242,10 @@ function stepMatch(dt,now,t){const g=G2,E=g.E;g.rd1=clamp((clock()-(g.lc||clock(
     if(s>=LAST&&!g.last){g.last=1;for(const id of g.ac){const x=g.st[id];if(!x.out&&x.hp>1){x.hp=1;ringHp(H.LK.get(id).k,1);tagHp(id)}}banner('마지막 승부! 한 번만 맞아도 아웃',3000,1);$('#clk').classList.add('hot');AU.fast=true;W.hypeTo=1;sfxWarn()}}
    const nb=ballsAt(g.f,sec,g.gr);while(E.B.length<nb){E.ball(ck);hud(1);sfxMore();W.drumHit()}}
   const tg=[];for(const id of g.ac)if(!g.st[id].out)tg.push(H.LK.get(id));E.step(ck,g.rd1,ck>=-1200?tg:[]);
-  for(const T of E.fresh){W.balls.put(T);g.seen[T.n]=T;if(T.n>300)delete g.seen[T.n-300]}E.fresh.length=0;
+  for(const T of E.fresh){W.balls.put(T);g.seen[T.n]=T;if(T.n>300)delete g.seen[T.n-300];g.lw=Math.min(g.lw,now-90)}E.fresh.length=0;
   if(ck>0)for(const id of g.ac){const q=H.LK.get(id),x=g.st[id];if(x.out)continue;const bot=id.startsWith('bot_');q.off=!bot&&ck-Math.max(q.rt,0)>3500;if(!bot&&!q.off||ck<x.inv)continue;for(const T of E.T.values())if(touch(T,q.x,q.z,ck)>=0||touch(T,q.x,q.z,ck-g.rd1*330)>=0||touch(T,q.x,q.z,ck-g.rd1*660)>=0){bonk(id,T,ck);break}}
   // 한 명만 남으면 끝. 늦게 도착하는 소식을 조금 기다려요
-  if(g.al<=1){if(!g.fz)g.fz=now;if(now-g.fz>520)endRun(ck)}
+  if(g.al<=1){if(!g.fz)g.fz=now;if(now-g.fz>750)endRun(ck)}
   if(g.ph==='run'&&now-g.lw>150){g.lw=now;sendWorld(ck)}}
  else if(g.ph==='end'){if(g.pt>4.4)startFinal()}
  if(g.ph==='final')stepFinal(dt,now,t);else{const m=W.balls.throwers(ck);for(const q of H.PT)if(q.a)actOut(q,dt,t,g,ck,m.get(q.oi));for(const id of g.ac)actKid(id,H.LK.get(id),dt,t,g,ck,m)}
